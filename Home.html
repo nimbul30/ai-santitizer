@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Paraphrasing Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #1f2937;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 3px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+      }
+      .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-gray-200">
+    <div class="container mx-auto px-4 py-8">
+      <header class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-white">AI Paraphrasing Tool</h1>
+        <p class="text-lg text-gray-400 mt-2">
+          Make your text sound more human and natural.
+        </p>
+      </header>
+
+      <main class="bg-gray-800 rounded-xl shadow-2xl p-4 md:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Input Panel -->
+          <div class="lg:col-span-5">
+            <div class="flex justify-between items-center mb-2">
+              <h2 class="text-lg font-semibold text-white">Your Text</h2>
+              <span id="word-count" class="text-sm text-gray-400">0 words</span>
+            </div>
+            <div class="bg-gray-900 rounded-lg p-1">
+              <textarea
+                id="input-text"
+                class="w-full h-96 bg-gray-900 text-gray-300 p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none custom-scrollbar"
+                placeholder="Paste your text here..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Controls Panel -->
+          <div
+            class="lg:col-span-2 flex flex-col items-center justify-center space-y-6"
+          >
+            <div class="w-full">
+              <label
+                for="audience"
+                class="block text-sm font-medium text-gray-400 mb-2 text-center"
+                >Audience</label
+              >
+              <select
+                id="audience"
+                class="w-full bg-gray-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option>General</option>
+                <option>Academic</option>
+                <option>Business</option>
+                <option>Creative</option>
+                <option>Technical</option>
+                <option>News Reporter / Journalism</option>
+              </select>
+            </div>
+
+            <div class="w-full">
+              <label
+                for="purpose"
+                class="block text-sm font-medium text-gray-400 mb-2 text-center"
+                >Purpose</label
+              >
+              <select
+                id="purpose"
+                class="w-full bg-gray-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option>Improve Readability</option>
+                <option>Sound More Casual</option>
+                <option>Sound More Formal</option>
+                <option>Be More Persuasive</option>
+                <option>News Reporting</option>
+              </select>
+            </div>
+
+            <button
+              id="humanize-btn"
+              class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2 shadow-lg"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                fill="currentColor"
+                class="bi bi-stars"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828l.645-1.937zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.734 1.734 0 0 0 4.58 5.794l-.387 1.162a.217.217 0 0 1-.412 0L3.4 5.794A1.734 1.734 0 0 0 2.303 4.706l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.734 1.734 0 0 0 3.4 2.31l.387-1.162zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L10.863.1z"
+                />
+              </svg>
+              <span>Humanize</span>
+            </button>
+          </div>
+
+          <!-- Output Panel -->
+          <div class="lg:col-span-5">
+            <div class="flex justify-between items-center mb-2">
+              <h2 class="text-lg font-semibold text-white">Humanized Text</h2>
+              <button
+                id="copy-btn"
+                class="text-sm text-gray-400 hover:text-white flex items-center space-x-1"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-clipboard"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"
+                  />
+                  <path
+                    d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"
+                  />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div
+              id="output-container"
+              class="w-full h-96 bg-gray-900 text-gray-300 p-4 rounded-md custom-scrollbar overflow-y-auto"
+            >
+              <div
+                id="output-placeholder"
+                class="text-gray-500 flex items-center justify-center h-full"
+              >
+                Your rewritten text will appear here...
+              </div>
+              <div
+                id="output-loader"
+                class="hidden items-center justify-center h-full"
+              >
+                <div class="loader"></div>
+              </div>
+              <div id="output-text" class="whitespace-pre-wrap"></div>
+              <div
+                id="output-error"
+                class="hidden text-red-400 items-center justify-center h-full"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="text-center mt-8">
+        <p class="text-sm text-gray-500">
+          Powered by Gemini AI. For educational and creative purposes.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      const inputText = document.getElementById('input-text');
+      const wordCountEl = document.getElementById('word-count');
+      const humanizeBtn = document.getElementById('humanize-btn');
+      const copyBtn = document.getElementById('copy-btn');
+
+      const audienceSelect = document.getElementById('audience');
+      const purposeSelect = document.getElementById('purpose');
+
+      const outputContainer = document.getElementById('output-container');
+      const outputPlaceholder = document.getElementById('output-placeholder');
+      const outputLoader = document.getElementById('output-loader');
+      const outputText = document.getElementById('output-text');
+      const outputError = document.getElementById('output-error');
+
+      // --- Word Counter ---
+      inputText.addEventListener('input', () => {
+        const text = inputText.value.trim();
+        const words = text.split(/\s+/).filter((word) => word.length > 0);
+        wordCountEl.textContent = `${words.length} words`;
+      });
+
+      // --- Copy to Clipboard ---
+      copyBtn.addEventListener('click', () => {
+        const textToCopy = outputText.innerText;
+        if (textToCopy) {
+          // Use the older document.execCommand for broader compatibility in restricted environments
+          const textArea = document.createElement('textarea');
+          textArea.value = textToCopy;
+          document.body.appendChild(textArea);
+          textArea.select();
+          try {
+            document.execCommand('copy');
+            copyBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                          <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022z"/>
+                        </svg>
+                        <span>Copied!</span>`;
+          } catch (err) {
+            console.error('Failed to copy text: ', err);
+          }
+          document.body.removeChild(textArea);
+
+          setTimeout(() => {
+            copyBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+                            <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                            <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                        </svg>
+                         <span>Copy</span>`;
+          }, 2000);
+        }
+      });
+
+      // --- API Call ---
+      humanizeBtn.addEventListener('click', () => {
+        const userText = inputText.value.trim();
+        if (!userText) {
+          showError('Please enter some text to humanize.');
+          return;
+        }
+
+        humanizeText(userText);
+      });
+
+      function showLoading() {
+        outputPlaceholder.classList.add('hidden');
+        outputError.classList.add('hidden');
+        outputError.classList.remove('flex');
+        outputText.textContent = '';
+        outputLoader.classList.remove('hidden');
+        outputLoader.classList.add('flex');
+        humanizeBtn.disabled = true;
+        humanizeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      function showResult(text) {
+        outputLoader.classList.add('hidden');
+        outputLoader.classList.remove('flex');
+        outputText.textContent = text;
+        humanizeBtn.disabled = false;
+        humanizeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      function showError(message) {
+        outputLoader.classList.add('hidden');
+        outputPlaceholder.classList.add('hidden');
+        outputLoader.classList.remove('flex');
+        outputError.textContent = `Error: ${message}`;
+        outputError.classList.remove('hidden');
+        outputError.classList.add('flex');
+        humanizeBtn.disabled = false;
+        humanizeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      async function humanizeText(userText) {
+        showLoading();
+
+        const audience = audienceSelect.value;
+        const purpose = purposeSelect.value;
+
+        const systemPrompt = `You are an expert in rewriting text to sound more human and natural. Your goal is to take AI-generated or formal text and paraphrase it, making it more engaging and less robotic.
+- Vary sentence length and structure significantly.
+- Use more natural-sounding vocabulary and phrasing, avoiding jargon where possible.
+- If the text is overly formal, make it more conversational.
+- The intended audience is: ${audience}.
+- The primary goal of the rewrite is to: ${purpose}.
+- Do not add any extra commentary, analysis, or conversational text before or after the result. Only provide the rewritten text.
+
+Rewrite the following text:`;
+
+        const fullPrompt = `${systemPrompt}\n\n"${userText}"`;
+
+        const apiKey = ''; // API key is handled by the environment
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [
+            {
+              parts: [{ text: fullPrompt }],
+            },
+          ],
+        };
+
+        let retries = 3;
+        let delay = 1000;
+
+        while (retries > 0) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              const errorBody = await response.json();
+              throw new Error(
+                `API Error: ${response.status} ${response.statusText} - ${
+                  errorBody.error?.message || 'Unknown error'
+                }`
+              );
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+              showResult(candidate.content.parts[0].text.trim());
+              return; // Exit function on success
+            } else {
+              throw new Error('Invalid response structure from API.');
+            }
+          } catch (error) {
+            console.error('API call failed:', error);
+            retries--;
+            if (retries === 0) {
+              showError(
+                error.message ||
+                  'An unexpected error occurred. Please try again later.'
+              );
+            } else {
+              await new Promise((res) => setTimeout(res, delay));
+              delay *= 2; // Exponential backoff
+            }
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
