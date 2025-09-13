@@ -53,6 +53,27 @@
         </p>
       </header>
 
+      <div class="bg-gray-800 rounded-xl shadow-lg p-4 mb-6">
+          <h2 class="text-lg font-semibold text-white mb-2">Setup Your API Key</h2>
+          <p class="text-sm text-gray-400 mb-3">
+              To use this tool, you need a Google Gemini API key. Your key is saved locally in your browser and never sent to any server.
+          </p>
+          <div class="flex items-center space-x-2">
+              <input
+                  type="password"
+                  id="api-key-input"
+                  class="w-full bg-gray-900 text-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter your Google Gemini API Key"
+              />
+              <button id="save-api-key-btn" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                  Save
+              </button>
+          </div>
+           <p class="text-xs text-gray-500 mt-2">
+              Don't have a key? Get one from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-blue-400 hover:underline">Google AI Studio</a>.
+          </p>
+      </div>
+
       <main class="bg-gray-800 rounded-xl shadow-2xl p-4 md:p-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Input Panel -->
@@ -108,6 +129,26 @@
                 <option>Sound More Formal</option>
                 <option>Be More Persuasive</option>
                 <option>News Reporting</option>
+              </select>
+            </div>
+
+            <div class="w-full">
+              <label
+                for="tone"
+                class="block text-sm font-medium text-gray-400 mb-2 text-center"
+                >Tone</label
+              >
+              <select
+                id="tone"
+                class="w-full bg-gray-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option>Neutral</option>
+                <option>Formal</option>
+                <option>Informal</option>
+                <option>Confident</option>
+                <option>Friendly</option>
+                <option>Optimistic</option>
+                <option>Pessimistic</option>
               </select>
             </div>
 
@@ -197,12 +238,39 @@
 
       const audienceSelect = document.getElementById('audience');
       const purposeSelect = document.getElementById('purpose');
+      const toneSelect = document.getElementById('tone');
 
       const outputContainer = document.getElementById('output-container');
       const outputPlaceholder = document.getElementById('output-placeholder');
       const outputLoader = document.getElementById('output-loader');
       const outputText = document.getElementById('output-text');
       const outputError = document.getElementById('output-error');
+
+      const apiKeyInput = document.getElementById('api-key-input');
+      const saveApiKeyBtn = document.getElementById('save-api-key-btn');
+
+      // --- API Key Handling ---
+      // Load API key from local storage on page load
+       document.addEventListener('DOMContentLoaded', () => {
+            const savedApiKey = localStorage.getItem('gemini-api-key');
+            if (savedApiKey) {
+                apiKeyInput.value = savedApiKey;
+            }
+       });
+
+      // Save API key to local storage
+      saveApiKeyBtn.addEventListener('click', () => {
+        const apiKey = apiKeyInput.value.trim();
+        if (apiKey) {
+          localStorage.setItem('gemini-api-key', apiKey);
+          saveApiKeyBtn.textContent = 'Saved!';
+          setTimeout(() => {
+            saveApiKeyBtn.textContent = 'Save';
+          }, 2000);
+        } else {
+          alert('Please enter an API key.');
+        }
+      });
 
       // --- Word Counter ---
       inputText.addEventListener('input', () => {
@@ -287,8 +355,15 @@
       async function humanizeText(userText) {
         showLoading();
 
+        const apiKey = apiKeyInput.value.trim();
+        if (!apiKey) {
+          showError('Please enter and save your Google Gemini API key.');
+          return;
+        }
+
         const audience = audienceSelect.value;
         const purpose = purposeSelect.value;
+        const tone = toneSelect.value;
 
         const systemPrompt = `You are an expert in rewriting text to sound more human and natural. Your goal is to take AI-generated or formal text and paraphrase it, making it more engaging and less robotic.
 - Vary sentence length and structure significantly.
@@ -296,13 +371,13 @@
 - If the text is overly formal, make it more conversational.
 - The intended audience is: ${audience}.
 - The primary goal of the rewrite is to: ${purpose}.
+- The desired tone for the rewritten text is: ${tone}.
 - Do not add any extra commentary, analysis, or conversational text before or after the result. Only provide the rewritten text.
 
 Rewrite the following text:`;
 
         const fullPrompt = `${systemPrompt}\n\n"${userText}"`;
 
-        const apiKey = ''; // API key is handled by the environment
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
 
         const payload = {
